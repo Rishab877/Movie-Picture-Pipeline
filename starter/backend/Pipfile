@@ -1,0 +1,21 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+flask = "*"
+flask-cors = "*"
+uwsgi = "*"
+
+[dev-packages]
+pytest = "*"
+flake8 = "*"
+
+[requires]
+python_version = "3.10"
+
+[scripts]
+serve = "flask --app app run --host 0.0.0.0 --port 5000"
+test = "pytest -v"
+lint = "flake8"

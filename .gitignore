@@ -1,0 +1,25 @@
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.coverage
+**/coverage/
+**/build/
+.venv/
+
+# Local credentials and Terraform state
+.env
+.env.*
+!.env.example
+.aws/
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/terraform.tfstate.backup
+
+# Editor/OS
+.DS_Store
+.vscode/
+.idea/
