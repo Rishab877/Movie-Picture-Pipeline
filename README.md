@@ -1,60 +1,250 @@
-# Movie Picture Pipeline
+# Movie Picture — GitHub Actions CI/CD on AWS EKS
 
-An original CI/CD implementation for the Movie Picture React frontend and Flask API. The repository is structured to match the Udacity project rubric and uses GitHub Actions, Docker, Amazon ECR and Amazon EKS.
+An original, compact React + Flask movie-catalog application with four GitHub Actions workflows. The pipelines perform linting, automated tests, Docker builds, SHA-tagged image publishing to Amazon ECR, and Kubernetes deployment to Amazon EKS with Kustomize.
+
+> **Deployment evidence is environment-specific.** This ZIP contains the source, workflows, Terraform configuration, and instructions. It does not contain fabricated successful Actions runs, live service URLs, screenshots, AWS credentials, or Terraform state. Run the pipelines in your own GitHub/AWS environment and add genuine evidence before submitting.
+
+## Architecture
+
+```text
+Pull request to main
+  ├── Frontend CI: lint + tests (parallel) -> Docker build
+  └── Backend CI:  lint + tests (parallel) -> Docker build
+
+Push / merge to main
+  ├── Frontend CD: lint + tests -> Docker build -> ECR push (commit SHA) -> EKS deploy
+  └── Backend CD:  lint + tests -> Docker build -> ECR push (commit SHA) -> EKS deploy
+```
+
+The frontend reads `REACT_APP_MOVIE_API_URL` at build time and calls the backend `/movies` endpoint. The backend serves `/movies` and `/health`.
 
 ## Repository layout
 
-- `starter/frontend` — React application, Dockerfile and Kubernetes manifests.
-- `starter/backend` — Flask API, tests, Dockerfile and Kubernetes manifests.
-- `.github/workflows` — separate frontend/backend CI and CD workflows.
-- `setup/terraform` — the course-provided Terraform infrastructure configuration belongs here. Review it against your workspace version before applying.
-- `docs/SETUP_AND_SUBMISSION.md` — GitHub/AWS setup, validation and evidence checklist.
+```text
+.
+├── .github/
+│   ├── dependabot.yml
+│   └── workflows/
+│       ├── frontend-ci.yaml
+│       ├── backend-ci.yaml
+│       ├── frontend-cd.yaml
+│       └── backend-cd.yaml
+├── docs/
+│   ├── PROJECT_NOTES.md
+│   └── SETUP_AND_SUBMISSION.md
+├── setup/
+│   ├── README.md
+│   └── terraform/
+│       ├── main.tf
+│       ├── variables.tf
+│       ├── outputs.tf
+│       ├── versions.tf
+│       └── .terraform.lock.hcl
+└── starter/
+    ├── frontend/
+    │   ├── public/
+    │   ├── src/
+    │   ├── k8s/
+    │   ├── package.json
+    │   └── Dockerfile
+    └── backend/
+        ├── app.py
+        ├── test_app.py
+        ├── Pipfile
+        ├── .flake8
+        ├── k8s/
+        └── Dockerfile
+```
 
-## Local validation
+## Four workflows and triggers
 
-Backend:
+| Workflow file | Workflow name | Trigger | Required checks/deployment |
+|---|---|---|---|
+| `.github/workflows/frontend-ci.yaml` | Frontend Continuous Integration | Pull request to `main` with frontend changes; manual dispatch | ESLint and Jest run in parallel; Docker build runs only after both pass |
+| `.github/workflows/backend-ci.yaml` | Backend Continuous Integration | Pull request to `main` with backend changes; manual dispatch | Flake8 and Pytest run in parallel; Docker build runs only after both pass |
+| `.github/workflows/frontend-cd.yaml` | Frontend Continuous Deployment | Push/merge to `main` with frontend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
+| `.github/workflows/backend-cd.yaml` | Backend Continuous Deployment | Push/merge to `main` with backend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
+
+The frontend steps use `npm install` rather than `npm ci` so a fresh checkout does not fail when the starter folder has no lockfile. Running `npm install` locally will generate a `package-lock.json`; committing that file is recommended for repeatable installs. The Dockerfile follows the same install behavior.
+
+## Local backend run and tests
+
+Requirements: Python 3.10 and Pipenv.
 
 ```bash
 cd starter/backend
-pip install pipenv
-pipenv install --dev
+python -m pip install pipenv
+pipenv install --dev --skip-lock
 pipenv run lint
 pipenv run test
+pipenv run serve
 ```
 
-Frontend:
+The API listens at `http://localhost:5000`.
+
+```bash
+curl http://localhost:5000/movies
+curl http://localhost:5000/health
+```
+
+Expected movie response:
+
+```json
+{
+  "movies": [
+    {"id": "123", "title": "Top Gun: Maverick"},
+    {"id": "456", "title": "Sonic the Hedgehog"},
+    {"id": "789", "title": "A Quiet Place"}
+  ]
+}
+```
+
+## Local frontend run and tests
+
+Requirements: Node.js 18.14.2 and npm.
 
 ```bash
 cd starter/frontend
-# Node 18.14.x
-npm ci
+npm install
 npm run lint
-CI=true npm test -- --watchAll=false
+npm test -- --watchAll=false
+REACT_APP_MOVIE_API_URL=http://localhost:5000 npm start
 ```
 
-Build images from their application directories:
+Open `http://localhost:3000`. In PowerShell, set the variable before starting the frontend:
+
+```powershell
+$env:REACT_APP_MOVIE_API_URL = "http://localhost:5000"
+npm start
+```
+
+## Build Docker images locally
+
+From the repository root:
 
 ```bash
-cd starter/backend && docker build -t mp-backend:local .
-cd ../frontend && docker build --build-arg REACT_APP_MOVIE_API_URL=http://localhost:5000 -t mp-frontend:local .
+docker build -t movie-picture-backend:local ./starter/backend
+
+docker build --build-arg REACT_APP_MOVIE_API_URL=http://localhost:5000 -t movie-picture-frontend:local ./starter/frontend
 ```
 
-Run the API locally with `pipenv run serve`. The frontend's API URL is compiled into the static bundle; set the build argument to the reachable backend URL.
+The frontend API URL is embedded in the production bundle when the image is built. For EKS, use the public backend LoadBalancer URL that users' browsers can reach. Do not use Kubernetes-only DNS such as `backend.default.svc.cluster.local` in the browser build.
 
-## GitHub Actions
+## GitHub Actions configuration
 
-CI workflows run on pull requests targeting `main` and support manual dispatch. Each application has independent lint and test jobs; Docker build runs only after both succeed. CD workflows run on pushes to `main` affecting the corresponding app, and support manual dispatch. They repeat lint/tests, build and push a SHA-tagged image to ECR, then deploy with Kustomize to EKS.
+Open **Repository → Settings → Secrets and variables → Actions**.
 
-Configure repository **Secrets** `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` for the dedicated `github-action-user` identity. Configure repository **Variables**:
+### Secrets
 
-- `AWS_REGION` (default `us-east-1`)
-- `EKS_CLUSTER_NAME` (default `cluster`)
-- `FRONTEND_ECR_REPOSITORY` (default `frontend`)
-- `BACKEND_ECR_REPOSITORY` (default `backend`)
-- `REACT_APP_MOVIE_API_URL` (backend service's externally reachable base URL, without `/movies`; must be reachable by users' browsers)
+| Name | Value |
+|---|---|
+| `AWS_ACCESS_KEY_ID` | Access key for the Terraform-created `github-action-user` IAM user |
+| `AWS_SECRET_ACCESS_KEY` | Secret access key paired with the above key |
+| `AWS_SESSION_TOKEN` | Optional; add only when your AWS credentials are temporary and require a session token |
 
-Do not put AWS credentials in source files or workflow YAML. The workflow uses GitHub Secrets for authentication. Prefer short-lived OIDC credentials when your AWS IAM setup supports GitHub OIDC; the provided rubric setup expects access-key secrets.
+Never paste secrets into workflow YAML, README, screenshots, or commits.
 
-## Important deployment limitation
+### Repository variables
 
-The ZIP cannot provision your AWS account, create GitHub repository secrets, run hosted GitHub Actions, or prove a live EKS deployment. Complete the setup and validation steps in `docs/SETUP_AND_SUBMISSION.md`, then capture your own workflow/API/frontend screenshots and add them to `evidence/`. Do not submit fabricated screenshots or claim a live URL before checking it.
+| Name | Value |
+|---|---|
+| `AWS_REGION` | `us-east-1` |
+| `EKS_CLUSTER_NAME` | `cluster` |
+| `BACKEND_ECR_REPOSITORY` | `backend` |
+| `FRONTEND_ECR_REPOSITORY` | `frontend` |
+| `REACT_APP_MOVIE_API_URL` | Set after backend deployment, e.g. `http://<backend-load-balancer-hostname>:5000` |
+
+## AWS infrastructure and deployment order
+
+Read [`setup/README.md`](setup/README.md) before provisioning AWS. The Terraform files create chargeable resources. Apply only in the course-provided AWS account/session, after reviewing the plan.
+
+```bash
+cd setup/terraform
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan
+terraform apply
+terraform output
+```
+
+After provisioning, create an access key for the Terraform-created `github-action-user` IAM user and configure GitHub secrets and variables above. Terraform configures an EKS access entry for that user.
+
+### Deploy backend first
+
+1. Open the repository's **Actions** tab.
+2. Select **Backend Continuous Deployment**.
+3. Click **Run workflow** on branch `main`.
+4. Wait for lint, tests, image build/push, and EKS rollout to complete.
+5. Find the external address of the backend Service:
+
+```bash
+kubectl get service backend
+kubectl get deployment backend
+```
+
+6. Verify the API from a terminal or browser:
+
+```bash
+curl http://<backend-load-balancer-hostname>:5000/movies
+```
+
+### Deploy frontend second
+
+1. Set the GitHub repository variable `REACT_APP_MOVIE_API_URL` to the verified backend base URL, including `http://` and `:5000`, but without `/movies`.
+2. Select **Frontend Continuous Deployment** in Actions and run it on `main`.
+3. Wait for the frontend rollout to finish.
+4. Find its external address:
+
+```bash
+kubectl get service frontend
+kubectl get deployment frontend
+kubectl get pods
+```
+
+5. Open the frontend LoadBalancer address in a browser and verify that all three movie titles render.
+
+Both Services are Kubernetes `LoadBalancer` Services. AWS may take several minutes to provision external load balancers. The backend has CORS enabled for this demo so that the frontend browser can call its API.
+
+## How to make CI workflows run for the reviewer
+
+CI workflows are triggered by pull requests to `main` that change files in their respective application folder. To produce the required CI evidence:
+
+1. Create a feature branch from `main`.
+2. Make a small, legitimate change in `starter/frontend/` and another in `starter/backend/` (for example, add or improve a test).
+3. Push the branch and open a pull request targeting `main`.
+4. Both CI workflows should appear in the pull request checks because both application paths changed.
+5. Open each run and confirm the lint, test, and Docker build jobs all succeeded.
+
+Do not merge the pull request until the AWS configuration is ready if you want to control when CD starts. Merging application changes to `main` triggers the matching CD workflow automatically.
+
+## Evidence checklist
+
+Place genuine screenshots in `evidence/` and use the required names:
+
+- `frontend-ci.png` — successful Frontend CI run with lint, tests, and Docker build.
+- `backend-ci.png` — successful Backend CI run with lint, tests, and Docker build.
+- `backend-cd.png` — successful Backend CD run with ECR image publish and EKS rollout.
+- `frontend-cd.png` — successful Frontend CD run with ECR image publish and EKS rollout.
+- `backend-api.png` — actual backend `/movies` JSON response.
+- `frontend-application.png` — actual running webpage showing the movie list.
+
+Also add the four successful GitHub Actions run URLs and the two real LoadBalancer URLs to the final submission notes. Do not use sample URLs or screenshots as proof.
+
+## Clean up AWS resources
+
+After capturing required evidence, remove the resources created for this project. Use the same Terraform directory, state, AWS account, and credentials used for provisioning:
+
+```bash
+cd setup/terraform
+terraform plan -destroy
+terraform destroy
+```
+
+Review the destroy plan carefully. Do not delete a shared account's unrelated resources. Remove the GitHub Actions secrets and deactivate the IAM access key when deployments are no longer needed.
+
+## Notes
+
+- `.github/dependabot.yml` configures weekly updates for GitHub Actions dependencies, as suggested in the review.
+- Terraform state, credentials, local AWS configuration, node modules, and build outputs are intentionally excluded.
+- The workflow YAML has been corrected against the observed CI failures, but cloud deployment requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.

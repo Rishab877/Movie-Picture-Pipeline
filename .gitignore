@@ -1,25 +1,34 @@
-# Dependencies and generated output
+# Node / React
 node_modules/
 **/node_modules/
-**/__pycache__/
-**/.pytest_cache/
-**/.coverage
-**/coverage/
 **/build/
-.venv/
+**/coverage/
+npm-debug.log*
 
-# Local credentials and Terraform state
+# Python
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.venv/
+**/.venv/
+*.pyc
+
+# Local environment / credentials
 .env
 .env.*
 !.env.example
 .aws/
-**/.terraform/
-**/*.tfstate
-**/*.tfstate.*
-**/*.tfvars
-**/terraform.tfstate.backup
 
-# Editor/OS
+# Terraform local data and state
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+
+# Editor / OS
 .DS_Store
 .vscode/
 .idea/

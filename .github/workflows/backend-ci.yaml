@@ -1,4 +1,5 @@
 name: Backend Continuous Integration
+
 on:
   pull_request:
     branches: [main]
@@ -6,43 +7,57 @@ on:
       - "starter/backend/**"
       - ".github/workflows/backend-ci.yaml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   lint:
+    name: Backend lint
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: starter/backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-          cache: pip
-          cache-dependency-path: starter/backend/Pipfile
-      - run: pip install pipenv
-      - run: CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types" pipenv install --dev
-      - run: pipenv run lint
+      - name: Install Pipenv
+        run: python -m pip install --upgrade pip pipenv
+      - name: Install backend dependencies
+        run: pipenv install --dev --skip-lock
+      - name: Run Flake8
+        run: pipenv run lint
+
   test:
+    name: Backend tests
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: starter/backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-          cache: pip
-          cache-dependency-path: starter/backend/Pipfile
-      - run: pip install pipenv
-      - run: CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types" pipenv install --dev
-      - run: pipenv run test
+      - name: Install Pipenv
+        run: python -m pip install --upgrade pip pipenv
+      - name: Install backend dependencies
+        run: pipenv install --dev --skip-lock
+      - name: Run Pytest
+        run: pipenv run test
+
   build:
+    name: Backend Docker build
     needs: [lint, test]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Build Docker image
-        run: docker build -t movie-picture-backend:ci ./starter/backend
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build backend Docker image
+        run: docker build --tag movie-picture-backend:ci ./starter/backend
