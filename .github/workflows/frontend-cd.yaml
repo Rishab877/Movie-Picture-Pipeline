@@ -95,7 +95,7 @@ jobs:
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
       - name: Set up Kustomize
-        uses: imranismail/setup-kustomize@v2
+        uses: imranismail/setup-kustomize@v3
       - name: Configure EKS access
         run: aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER_NAME || 'cluster' }}" --region "${{ vars.AWS_REGION || 'us-east-1' }}"
       - name: Deploy the published image
