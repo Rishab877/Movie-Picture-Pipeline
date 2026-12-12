@@ -50,13 +50,21 @@ jobs:
       image: ${{ steps.publish.outputs.image }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate deployment configuration
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME }}
+        run: |
+          set -euo pipefail
+          test -n "$AWS_REGION" || { echo "Missing repository variable AWS_REGION."; exit 1; }
+          test -n "$EKS_CLUSTER_NAME" || { echo "Missing repository variable EKS_CLUSTER_NAME."; exit 1; }
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          aws-region: ${{ vars.AWS_REGION }}
       - name: Log in to Amazon ECR
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
@@ -84,13 +92,13 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
-          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          aws-region: ${{ vars.AWS_REGION }}
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v2
       - name: Configure EKS access
-        run: aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER_NAME || 'cluster' }}" --region "${{ vars.AWS_REGION || 'us-east-1' }}"
+        run: aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER_NAME }}" --region "${{ vars.AWS_REGION }}"
       - name: Deploy the published image
         env:
           IMAGE: ${{ needs.build.outputs.image }}
@@ -101,4 +109,4 @@ jobs:
           kustomize build | kubectl apply -f -
           kubectl rollout status deployment/backend --timeout=300s
       - name: Show backend service endpoint
-        run: kubectl get service backend
+        run: kubectl get service backend -o wide

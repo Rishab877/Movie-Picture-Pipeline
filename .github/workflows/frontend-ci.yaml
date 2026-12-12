@@ -25,6 +25,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "18.14.2"
+      - name: Restore npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-18-npm-${{ hashFiles('starter/frontend/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-18-npm-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run ESLint
@@ -43,6 +50,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "18.14.2"
+      - name: Restore npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-18-npm-${{ hashFiles('starter/frontend/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-18-npm-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run Jest tests

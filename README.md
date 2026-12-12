@@ -65,7 +65,7 @@ The frontend reads `REACT_APP_MOVIE_API_URL` at build time and calls the backend
 | `.github/workflows/frontend-cd.yaml` | Frontend Continuous Deployment | Push/merge to `main` with frontend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
 | `.github/workflows/backend-cd.yaml` | Backend Continuous Deployment | Push/merge to `main` with backend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
 
-The frontend CI/CD workflows use `npm install` rather than `npm ci`, so they do not fail when a checkout has no npm lockfile. They install the ESLint Jest plugin explicitly, and the Jest tests await the API-driven movie rendering to avoid React updates occurring after test completion. For repeatable local installs, run `npm install` once and commit the generated `package-lock.json` if you choose to add one.
+The frontend CI/CD workflows use `npm install` rather than `npm ci`, so they do not fail when a checkout has no npm lockfile. Frontend lint and test jobs restore npm’s download cache with `actions/cache@v4`, keyed from `starter/frontend/package.json`; this works without an npm lockfile. They install the ESLint Jest plugin explicitly, and the Jest tests await the API-driven movie rendering to avoid React updates occurring after test completion. For repeatable local installs, run `npm install` once and commit the generated `package-lock.json` if you choose to add one.
 
 ## Local backend run and tests
 
@@ -152,7 +152,7 @@ Never paste secrets into workflow YAML, README, screenshots, or commits.
 | `EKS_CLUSTER_NAME` | `cluster` |
 | `BACKEND_ECR_REPOSITORY` | `backend` |
 | `FRONTEND_ECR_REPOSITORY` | `frontend` |
-| `REACT_APP_MOVIE_API_URL` | Set after backend deployment, e.g. `http://<backend-load-balancer-hostname>:5000` |
+| `REACT_APP_MOVIE_API_URL` | Required before Frontend CD; set after Backend CD, e.g. `http://<backend-load-balancer-hostname>:5000` |
 
 ## AWS infrastructure and deployment order
 
@@ -247,4 +247,4 @@ Review the destroy plan carefully. Do not delete a shared account's unrelated re
 
 - `.github/dependabot.yml` configures weekly updates for GitHub Actions dependencies, as suggested in the review.
 - Terraform state, credentials, local AWS configuration, node modules, and build outputs are intentionally excluded.
-- The backend workflows pass `CFLAGS="-std=gnu17"` during Pipenv installation to work around the observed uWSGI 2.0.21/GCC signal-handler compilation failure. The frontend installs `eslint-plugin-jest` so the CRA Jest ESLint environment resolves, its `src/setupTests.js` loads the Jest DOM matchers used by the tests, and its component tests wait for asynchronous API results. Cloud deployment still requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.
+- The backend workflows pass `CFLAGS="-std=gnu17"` during Pipenv installation to work around the observed uWSGI 2.0.21/GCC signal-handler compilation failure. `Werkzeug==2.2.3` is pinned alongside `Flask==2.2.3` to keep the Flask test client compatible and avoid Werkzeug 3.x API changes. The frontend installs `eslint-plugin-jest` so the CRA Jest ESLint environment resolves, its `src/setupTests.js` loads the Jest DOM matchers used by the tests, and its component tests wait for asynchronous API results. Cloud deployment still requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.

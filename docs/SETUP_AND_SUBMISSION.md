@@ -2,11 +2,11 @@
 
 ## 1. Repository setup
 
-Extract this ZIP so `.github/`, `setup/`, and `starter/` are at the repository root. Commit and push the files to your GitHub repository's `main` branch.
+Extract the ZIP, then copy the contents of the `Movie-Picture-Pipeline` folder (including `.github/`, `setup/`, `starter/`, and `README.md`) directly into the root of your GitHub repository. Do not create a nested `Movie-Picture-Pipeline/Movie-Picture-Pipeline` folder. Commit and push the files to your repository's `main` branch.
 
 ## 2. Check workflows
 
-The two CI workflows require pull requests to `main` with changes under their respective application directories. Make a feature branch and change both frontend and backend files in a test PR to trigger both CI workflows together. Confirm that lint, test, and Docker build all pass.
+The required workflow filenames are exactly `frontend-ci.yaml`, `backend-ci.yaml`, `frontend-cd.yaml`, and `backend-cd.yaml` under `.github/workflows/`. Do not rename them to `.yml` or alter the workflow display names. The two CI workflows require pull requests to `main` with changes under their respective application directories. Make a feature branch and change both frontend and backend files in a test PR to trigger both CI workflows together. Confirm that lint, test, and Docker build all pass.
 
 The two CD workflows can run manually from GitHub Actions or automatically when application changes are merged to `main`. Do not run CD until the AWS infrastructure and GitHub secrets are configured.
 
@@ -16,7 +16,7 @@ The Terraform configuration is under `setup/terraform`. Follow [`../setup/README
 
 ## 4. Deploy backend, then frontend
 
-Run Backend CD first. Obtain the backend LoadBalancer hostname using `kubectl get service backend` and verify `/movies`. Then set the GitHub variable `REACT_APP_MOVIE_API_URL` to the backend base URL and run Frontend CD. Obtain the frontend external address using `kubectl get service frontend` and open it in a browser.
+Run Backend CD first. Obtain the backend LoadBalancer address using `kubectl get service backend -o wide`; the service listens on port `5000`. Verify `http://<backend-host>:5000/movies`. Then set the GitHub variable `REACT_APP_MOVIE_API_URL` to `http://<backend-host>:5000` (no `/movies` suffix) and run Frontend CD. Frontend CD validates this variable before attempting to build/push the image. Obtain the frontend external address using `kubectl get service frontend` and open it in a browser.
 
 ## 5. Capture evidence
 
@@ -28,7 +28,7 @@ After evidence is captured, destroy the resources using `terraform plan -destroy
 
 ## Known environment boundary
 
-The workflow source and project configuration are supplied here. This archive cannot create your AWS account resources, create GitHub Actions secrets, authorize an EKS cluster in your account, or truthfully generate live service URLs/screenshots. Those steps must be executed and verified in the configured account.
+Frontend CI and CD use the npm package manifest as the cache key, so an absent `package-lock.json` does not prevent cache restore. Backend `Pipfile` pins Werkzeug 2.2.3 to remain compatible with Flask 2.2.3. The workflow source and project configuration are supplied here. This archive cannot create your AWS account resources, create GitHub Actions secrets, authorize an EKS cluster in your account, or truthfully generate live service URLs/screenshots. Those steps must be executed and verified in the configured account.
 
 
 ## Review fixes
@@ -37,3 +37,17 @@ The workflow source and project configuration are supplied here. This archive ca
 - Frontend dependencies include `eslint-plugin-jest` so the CRA Jest ESLint environment is available.
 - React Testing Library checks await movie rendering after the asynchronous API response.
 - Frontend installation uses `npm install` because the source bundle does not require a pre-existing lockfile.
+
+## Student Note (complete with actual values after deployment)
+
+The same fill-in template is provided in the repository-root file `STUDENT_NOTE.md`.
+
+- **GitHub repository:** `https://github.com/Rishab877/Movie-Picture-Pipeline`
+- **Frontend LoadBalancer URL:** `PASTE_VERIFIED_FRONTEND_LOADBALANCER_URL_HERE`
+- **Backend LoadBalancer `/movies` URL:** `PASTE_VERIFIED_BACKEND_LOADBALANCER_URL_WITH_/movies_HERE`
+- **Frontend CI run:** `PASTE_SUCCESSFUL_GITHUB_ACTIONS_RUN_URL_HERE`
+- **Backend CI run:** `PASTE_SUCCESSFUL_GITHUB_ACTIONS_RUN_URL_HERE`
+- **Frontend CD run:** `PASTE_SUCCESSFUL_GITHUB_ACTIONS_RUN_URL_HERE`
+- **Backend CD run:** `PASTE_SUCCESSFUL_GITHUB_ACTIONS_RUN_URL_HERE`
+
+Replace every `PASTE_..._HERE` entry with the real URL obtained from your own GitHub Actions and AWS environment. These are intentionally marked as pending rather than fabricated.

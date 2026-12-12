@@ -50,6 +50,7 @@ Set these GitHub Actions repository variables:
 - `EKS_CLUSTER_NAME` = `cluster`
 - `BACKEND_ECR_REPOSITORY` = `backend`
 - `FRONTEND_ECR_REPOSITORY` = `frontend`
+- `REACT_APP_MOVIE_API_URL` = backend LoadBalancer base URL, set after Backend CD (for example `http://<backend-host>:5000`).
 
 Set `REACT_APP_MOVIE_API_URL` only after the backend Service has an external LoadBalancer address. It must be the browser-reachable base URL, for example `http://<backend-load-balancer-hostname>:5000`.
 
