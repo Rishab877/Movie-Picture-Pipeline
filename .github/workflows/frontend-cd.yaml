@@ -19,7 +19,7 @@ jobs:
       run:
         working-directory: starter/frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "18.14.2"
@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: starter/frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "18.14.2"
@@ -51,7 +51,7 @@ jobs:
     outputs:
       image: ${{ steps.publish.outputs.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate frontend API URL
         env:
           API_URL: ${{ vars.REACT_APP_MOVIE_API_URL }}
@@ -84,7 +84,7 @@ jobs:
     needs: [build]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
