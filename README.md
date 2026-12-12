@@ -65,7 +65,7 @@ The frontend reads `REACT_APP_MOVIE_API_URL` at build time and calls the backend
 | `.github/workflows/frontend-cd.yaml` | Frontend Continuous Deployment | Push/merge to `main` with frontend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
 | `.github/workflows/backend-cd.yaml` | Backend Continuous Deployment | Push/merge to `main` with backend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
 
-The frontend steps use `npm install` rather than `npm ci` so a fresh checkout does not fail when the starter folder has no lockfile. Running `npm install` locally will generate a `package-lock.json`; committing that file is recommended for repeatable installs. The Dockerfile follows the same install behavior.
+The frontend CI/CD workflows use `npm install` rather than `npm ci`, so they do not fail when a checkout has no npm lockfile. They install the ESLint Jest plugin explicitly, and the Jest tests await the API-driven movie rendering to avoid React updates occurring after test completion. For repeatable local installs, run `npm install` once and commit the generated `package-lock.json` if you choose to add one.
 
 ## Local backend run and tests
 
@@ -74,7 +74,7 @@ Requirements: Python 3.10 and Pipenv.
 ```bash
 cd starter/backend
 python -m pip install pipenv
-pipenv install --dev --skip-lock
+CFLAGS="-std=gnu17" pipenv install --dev --skip-lock
 pipenv run lint
 pipenv run test
 pipenv run serve
@@ -247,4 +247,4 @@ Review the destroy plan carefully. Do not delete a shared account's unrelated re
 
 - `.github/dependabot.yml` configures weekly updates for GitHub Actions dependencies, as suggested in the review.
 - Terraform state, credentials, local AWS configuration, node modules, and build outputs are intentionally excluded.
-- The workflow YAML has been corrected against the observed CI failures, but cloud deployment requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.
+- The backend workflows pass `CFLAGS="-std=gnu17"` during Pipenv installation to work around the observed uWSGI 2.0.21/GCC signal-handler compilation failure. The frontend installs `eslint-plugin-jest` so the CRA Jest ESLint environment resolves, its `src/setupTests.js` loads the Jest DOM matchers used by the tests, and its component tests wait for asynchronous API results. Cloud deployment still requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.

@@ -29,3 +29,11 @@ After evidence is captured, destroy the resources using `terraform plan -destroy
 ## Known environment boundary
 
 The workflow source and project configuration are supplied here. This archive cannot create your AWS account resources, create GitHub Actions secrets, authorize an EKS cluster in your account, or truthfully generate live service URLs/screenshots. Those steps must be executed and verified in the configured account.
+
+
+## Review fixes
+
+- Backend Pipenv installation runs with `CFLAGS="-std=gnu17"` because the pinned uWSGI 2.0.21 source fails against modern GCC without this compatibility flag.
+- Frontend dependencies include `eslint-plugin-jest` so the CRA Jest ESLint environment is available.
+- React Testing Library checks await movie rendering after the asynchronous API response.
+- Frontend installation uses `npm install` because the source bundle does not require a pre-existing lockfile.

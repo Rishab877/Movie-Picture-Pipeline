@@ -29,3 +29,11 @@ Automate the validation and delivery of the Movie Picture frontend and backend w
 ## Evidence status
 
 No live deployment or successful reviewer evidence is bundled. Add genuine Actions screenshots, endpoint captures, workflow links, and LoadBalancer URLs after completing the environment setup.
+
+
+## Review fixes
+
+- Backend Pipenv installation runs with `CFLAGS="-std=gnu17"` because the pinned uWSGI 2.0.21 source fails against modern GCC without this compatibility flag.
+- Frontend dependencies include `eslint-plugin-jest` so the CRA Jest ESLint environment is available.
+- React Testing Library checks await movie rendering after the asynchronous API response.
+- Frontend installation uses `npm install` because the source bundle does not require a pre-existing lockfile.
