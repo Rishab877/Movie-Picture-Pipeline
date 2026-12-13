@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.10-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -6,6 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Bookworm provides libpcre3-dev from Debian's main repositories.
+# These build dependencies are required by the pinned uWSGI 2.0.21 source build.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     python3-dev \

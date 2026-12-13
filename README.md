@@ -248,3 +248,9 @@ Review the destroy plan carefully. Do not delete a shared account's unrelated re
 - `.github/dependabot.yml` configures weekly updates for GitHub Actions dependencies, as suggested in the review.
 - Terraform state, credentials, local AWS configuration, node modules, and build outputs are intentionally excluded.
 - The backend workflows pass `CFLAGS="-std=gnu17"` during Pipenv installation to work around the observed uWSGI 2.0.21/GCC signal-handler compilation failure. `Werkzeug==2.2.3` is pinned alongside `Flask==2.2.3` to keep the Flask test client compatible and avoid Werkzeug 3.x API changes. The frontend installs `eslint-plugin-jest` so the CRA Jest ESLint environment resolves, its `src/setupTests.js` loads the Jest DOM matchers used by the tests, and its component tests wait for asynchronous API results. Cloud deployment still requires your AWS account, configured secrets, and a live EKS cluster. Successful Actions runs and live endpoints must be captured after running it in your environment.
+
+## Latest reviewer correction — backend Docker base image
+
+The backend image now uses `python:3.10-slim-bookworm` so the Debian Bookworm package repositories provide `libpcre3-dev` required to compile the pinned uWSGI 2.0.21 dependency. The Docker build continues to pass `CFLAGS="-std=gnu17"` during Pipenv installation. This addresses the backend image build blocker reported in the latest review.
+
+The Frontend and Backend CD workflows still require the learner's own provisioned AWS environment, GitHub Actions secrets, and repository variables. A successful deployment and real LoadBalancer addresses cannot be embedded before that environment is configured.

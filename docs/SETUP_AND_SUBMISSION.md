@@ -51,3 +51,9 @@ The same fill-in template is provided in the repository-root file `STUDENT_NOTE.
 - **Backend CD run:** `PASTE_SUCCESSFUL_GITHUB_ACTIONS_RUN_URL_HERE`
 
 Replace every `PASTE_..._HERE` entry with the real URL obtained from your own GitHub Actions and AWS environment. These are intentionally marked as pending rather than fabricated.
+
+## Latest review correction: Backend Docker build
+
+`starter/backend/Dockerfile` uses `python:3.10-slim-bookworm` with `libpcre3-dev`, `build-essential`, and `python3-dev`. The Bookworm base image provides the PCRE development package needed by the uWSGI build. Keep the `CFLAGS="-std=gnu17"` flag for the uWSGI source compilation.
+
+After updating the repository, rerun Backend CI and Backend CD. Backend CD must complete the ECR push and EKS rollout before recording its `/movies` LoadBalancer URL. Then set `REACT_APP_MOVIE_API_URL` to the verified backend base URL (include the port if using the service's configured port) and run Frontend CD. Populate `STUDENT_NOTE.md` only with the real URLs and successful Actions run URLs.
