@@ -6,7 +6,7 @@ This folder contains the Terraform configuration used by the Movie Picture CI/CD
 
 Applying this configuration creates chargeable AWS resources, including an EKS control plane, EC2 worker node, load balancers created by Kubernetes Services, ECR repositories, and networking resources. Use the Udacity Cloud Gateway/account specified by your course. Verify the AWS region and account before applying. Do not apply in a personal account unless you understand and accept the charges.
 
-The configuration targets `us-east-1` and defaults to Kubernetes `1.35`. Confirm these versions are supported by your course account and region before `terraform apply`.
+The configuration targets `us-east-1` and defaults to Kubernetes `1.35`. Confirm this version is currently offered in your Udacity AWS lab region before applying. Confirm these versions are supported by your course account and region before `terraform apply`.
 
 ## Prerequisites
 

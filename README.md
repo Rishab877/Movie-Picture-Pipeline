@@ -62,8 +62,8 @@ The frontend reads `REACT_APP_MOVIE_API_URL` at build time and calls the backend
 |---|---|---|---|
 | `.github/workflows/frontend-ci.yaml` | Frontend Continuous Integration | Pull request to `main` with frontend changes; manual dispatch | ESLint and Jest run in parallel; Docker build runs only after both pass |
 | `.github/workflows/backend-ci.yaml` | Backend Continuous Integration | Pull request to `main` with backend changes; manual dispatch | Flake8 and Pytest run in parallel; Docker build runs only after both pass |
-| `.github/workflows/frontend-cd.yaml` | Frontend Continuous Deployment | Push/merge to `main` with frontend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
-| `.github/workflows/backend-cd.yaml` | Backend Continuous Deployment | Push/merge to `main` with backend changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
+| `.github/workflows/frontend-cd.yaml` | Frontend Continuous Deployment | Push/merge to `main` with frontend, workflow, or Terraform changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
+| `.github/workflows/backend-cd.yaml` | Backend Continuous Deployment | Push/merge to `main` with backend, workflow, or Terraform changes; manual dispatch | Lint, tests, Docker build, ECR push with commit SHA, EKS deployment |
 
 The frontend CI/CD workflows use `npm install` rather than `npm ci`, so they do not fail when a checkout has no npm lockfile. Frontend lint and test jobs restore npm’s download cache with `actions/cache@v4`, keyed from `starter/frontend/package.json`; this works without an npm lockfile. They install the ESLint Jest plugin explicitly, and the Jest tests await the API-driven movie rendering to avoid React updates occurring after test completion. For repeatable local installs, run `npm install` once and commit the generated `package-lock.json` if you choose to add one.
 
