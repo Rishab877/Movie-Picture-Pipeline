@@ -2,15 +2,25 @@
 
 **GitHub repository:** https://github.com/Rishab877/Movie-Picture-Pipeline
 
-**Frontend LoadBalancer URL:** `PENDING — populate after Frontend CD deploys`
+## Verified deployment endpoints
 
-**Backend LoadBalancer `/movies` URL:** `PENDING — populate after Backend CD deploys (append /movies)`
+**Frontend LoadBalancer URL:** `PENDING — add the real URL after Frontend CD succeeds`
 
-## Workflow evidence
+**Backend LoadBalancer `/movies` URL:** `PENDING — add the real URL after Backend CD succeeds`
 
-- **Frontend Continuous Integration:** `PENDING — add the successful GitHub Actions run URL`
-- **Backend Continuous Integration:** `PENDING — add the successful GitHub Actions run URL`
-- **Frontend Continuous Deployment:** `PENDING — add the successful GitHub Actions run URL`
-- **Backend Continuous Deployment:** `PENDING — add the successful GitHub Actions run URL`
+## Successful GitHub Actions evidence
 
-Replace the marked entries with URLs from your own successful GitHub Actions runs and deployed AWS LoadBalancer services. The deployment URLs and successful run links are not available until the GitHub repository is configured with the course AWS credentials and the workflows complete. Do not submit this note with the marked entries still present.
+- **Frontend Continuous Integration:** `PENDING — add a successful run URL`
+- **Backend Continuous Integration:** `PENDING — rerun on current main after the Bookworm Dockerfile fix, then add successful run URL`
+- **Frontend Continuous Deployment:** `PENDING — add a successful run URL after AWS variables/secrets are configured`
+- **Backend Continuous Deployment:** `PENDING — add a successful run URL after AWS variables/secrets are configured`
+
+## Required browser evidence
+
+- `evidence/backend-api.png` — browser showing the live `/movies` JSON response with address bar visible.
+- `evidence/frontend-application.png` — browser showing the populated Movie List with address bar visible.
+- `evidence/backend-ci.png` — all Backend CI jobs green.
+- `evidence/backend-cd.png` — Backend CD including ECR push and EKS rollout green.
+- `evidence/frontend-cd.png` — Frontend CD including ECR push and EKS rollout green.
+
+**Important:** Do not submit this note with `PENDING` entries. Use actual URLs and screenshots from your own GitHub Actions and AWS lab account. No successful run or live LoadBalancer URL is fabricated in this package.

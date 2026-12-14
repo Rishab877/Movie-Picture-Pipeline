@@ -60,4 +60,4 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Build backend Docker image
-        run: docker build --tag movie-picture-backend:ci ./starter/backend
+        run: docker build --pull --tag movie-picture-backend:ci ./starter/backend

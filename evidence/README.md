@@ -1,12 +1,12 @@
-# Required submission evidence
+# Required project evidence
 
-Capture genuine screenshots from your own GitHub Actions and AWS environment. Do not use placeholders or screenshots from another repository.
+Save real screenshots from your own GitHub Actions and AWS course environment. Never use placeholders or screenshots from a different repository/account.
 
-- `frontend-ci.png`: green **Frontend Continuous Integration** run (lint, Jest, Docker build).
-- `backend-ci.png`: green **Backend Continuous Integration** run (lint, Pytest, Docker build).
-- `frontend-cd.png`: green **Frontend Continuous Deployment** run including ECR push and EKS rollout.
-- `backend-cd.png`: green **Backend Continuous Deployment** run including ECR push and EKS rollout.
-- `frontend-application.png`: browser showing the Movie List and all three fetched titles, with the full LoadBalancer URL visible in the address bar.
-- `backend-api.png`: browser showing the live `/movies` JSON response, with the full backend LoadBalancer URL visible in the address bar.
+- `frontend-ci.png` — green Frontend Continuous Integration (lint, Jest, Docker build).
+- `backend-ci.png` — green Backend Continuous Integration (Flake8, Pytest, Docker build), rerun on current `main` after the Bookworm Dockerfile fix.
+- `backend-cd.png` — green Backend CD showing ECR push, EKS rollout, and `/movies` endpoint verification.
+- `frontend-cd.png` — green Frontend CD showing API URL build arg, ECR push, EKS rollout, and service endpoint verification.
+- `backend-api.png` — browser `/movies` JSON response with address bar visible.
+- `frontend-application.png` — browser Movie List loaded from the deployed API, with address bar visible.
 
-Add the repository URL, all four successful Actions run URLs, the frontend LoadBalancer URL, and the backend `/movies` URL to `docs/SETUP_AND_SUBMISSION.md` before resubmitting. Do not invent deployment evidence. Destroy the Terraform-created resources after verification and evidence capture.
+Also add successful workflow URLs and the real frontend/backend LoadBalancer URLs to `STUDENT_NOTE.md`.

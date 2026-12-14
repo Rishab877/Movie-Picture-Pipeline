@@ -6,6 +6,7 @@ on:
     paths:
       - "starter/frontend/**"
       - ".github/workflows/frontend-cd.yaml"
+      - "setup/terraform/**"
   workflow_dispatch:
 
 permissions:
@@ -128,5 +129,29 @@ jobs:
           kustomize edit set image frontend="$IMAGE"
           kustomize build | kubectl apply -f -
           kubectl rollout status deployment/frontend --timeout=300s
-      - name: Show frontend service endpoint
-        run: kubectl get service frontend -o wide
+      - name: Wait for frontend LoadBalancer address
+        id: endpoint
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            HOSTNAME="$(kubectl get service frontend -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')"
+            IP="$(kubectl get service frontend -o jsonpath='{.status.loadBalancer.ingress[0].ip}')"
+            ADDRESS="${HOSTNAME:-$IP}"
+            if [ -n "$ADDRESS" ]; then
+              echo "address=$ADDRESS" >> "$GITHUB_OUTPUT"
+              echo "Frontend LoadBalancer: http://$ADDRESS"
+              exit 0
+            fi
+            echo "Waiting for frontend LoadBalancer address (attempt $attempt/30)..."
+            sleep 20
+          done
+          echo "Frontend Service did not receive an external LoadBalancer address in time."
+          kubectl describe service frontend
+          exit 1
+      - name: Verify frontend responds
+        env:
+          ADDRESS: ${{ steps.endpoint.outputs.address }}
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --silent "http://$ADDRESS/" >/dev/null
+          echo "Frontend URL is responding: http://$ADDRESS"

@@ -57,3 +57,12 @@ Replace every `PASTE_..._HERE` entry with the real URL obtained from your own Gi
 `starter/backend/Dockerfile` uses `python:3.10-slim-bookworm` with `libpcre3-dev`, `build-essential`, and `python3-dev`. The Bookworm base image provides the PCRE development package needed by the uWSGI build. Keep the `CFLAGS="-std=gnu17"` flag for the uWSGI source compilation.
 
 After updating the repository, rerun Backend CI and Backend CD. Backend CD must complete the ECR push and EKS rollout before recording its `/movies` LoadBalancer URL. Then set `REACT_APP_MOVIE_API_URL` to the verified backend base URL (include the port if using the service's configured port) and run Frontend CD. Populate `STUDENT_NOTE.md` only with the real URLs and successful Actions run URLs.
+
+
+## Latest reviewer status and next actions
+
+The Docker build failure in run #49013834230 occurred before the Bookworm base-image fix and reported `libpcre3-dev` unavailable from Debian Trixie repositories. The current backend Dockerfile explicitly pins `python:3.10-slim-bookworm`; rerun Backend CI on current `main` and record the new green run.
+
+The CD runs #49013629277 and #49156584659 stopped at deployment configuration validation because `AWS_REGION` and `EKS_CLUSTER_NAME` were empty; Frontend CD also lacked `REACT_APP_MOVIE_API_URL`. Configure GitHub Actions secrets and repository variables exactly as described in `setup/README.md`, then run Backend CD first and Frontend CD second. Both workflows now wait for external LoadBalancer addresses; Backend CD also verifies the `/movies` API response.
+
+See [`FINAL_REVIEW_ACTIONS.md`](FINAL_REVIEW_ACTIONS.md) for the required sequence and exact evidence checklist. A live green run or endpoint cannot be added to a static ZIP without the learner's GitHub/AWS environment.

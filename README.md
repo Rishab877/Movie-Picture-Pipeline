@@ -128,7 +128,7 @@ docker build -t movie-picture-backend:local ./starter/backend
 docker build --build-arg REACT_APP_MOVIE_API_URL=http://localhost:5000 -t movie-picture-frontend:local ./starter/frontend
 ```
 
-The frontend API URL is embedded in the production bundle when the image is built. For EKS, use the public backend LoadBalancer URL that users' browsers can reach. Do not use Kubernetes-only DNS such as `backend.default.svc.cluster.local` in the browser build.
+The frontend API URL is embedded in the production bundle when the image is built. For EKS, use the public backend LoadBalancer URL that users' browsers can reach. Do not use Kubernetes-only DNS such as `backend.default.svc.cluster.local` in the browser build. The Frontend CD workflow waits for the frontend LoadBalancer address and confirms that its HTTP endpoint responds. The Backend CD workflow waits for the backend LoadBalancer address and curls `/movies` to confirm the API returns data.
 
 ## GitHub Actions configuration
 
@@ -230,6 +230,10 @@ Place genuine screenshots in `evidence/` and use the required names:
 - `frontend-application.png` — actual running webpage showing the movie list.
 
 Also add the four successful GitHub Actions run URLs and the two real LoadBalancer URLs to the final submission notes. Do not use sample URLs or screenshots as proof.
+
+## Final reviewer verification sequence
+
+Follow [`docs/FINAL_REVIEW_ACTIONS.md`](docs/FINAL_REVIEW_ACTIONS.md) in order. In particular, rerun Backend Continuous Integration manually on `main` after the Bookworm Dockerfile correction. Both CD workflows require the actual AWS Secrets and Repository Variables to be configured before their ECR/EKS jobs can succeed. Deploy Backend CD first, set `REACT_APP_MOVIE_API_URL` to the verified backend LoadBalancer base URL, then run Frontend CD. Populate `STUDENT_NOTE.md` only with the real successful run URLs and live LoadBalancer endpoints.
 
 ## Clean up AWS resources
 
