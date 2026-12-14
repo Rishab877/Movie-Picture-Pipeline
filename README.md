@@ -1,4 +1,4 @@
-# Movie Picture — GitHub Actions CI/CD on AWS EKS
+# Rishab877 — Movie Picture Pipeline (GitHub Actions CI/CD on AWS EKS)
 
 An original, compact React + Flask movie-catalog application with four GitHub Actions workflows. The pipelines perform linting, automated tests, Docker builds, SHA-tagged image publishing to Amazon ECR, and Kubernetes deployment to Amazon EKS with Kustomize.
 

@@ -1,4 +1,4 @@
-# Student Note — Movie Picture CI/CD Pipeline
+# Student Note — Rishab877 Movie Picture CI/CD Pipeline
 
 **GitHub repository:** https://github.com/Rishab877/Movie-Picture-Pipeline
 
